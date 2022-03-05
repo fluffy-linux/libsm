@@ -224,7 +224,7 @@ SmcOpenConnection(char *networkIdsList, SmPointer context,
 	if (ioErrorOccured)
 	{
 	    if (errorStringRet && errorLength > 0) {
-		strncpy (errorStringRet, "IO error occured opening connection",
+		strncpy (errorStringRet, "IO error occurred opening connection",
 			 errorLength);
 		errorStringRet[errorLength - 1] = '\0';
 	    }

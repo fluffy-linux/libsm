@@ -23,7 +23,7 @@ XORG_WITH_FOP
 XORG_WITH_XSLTPROC
 XORG_CHECK_SGML_DOCTOOLS(1.8)
 
-# Obtain compiler/linker options for depedencies
+# Obtain compiler/linker options for dependencies
 PKG_CHECK_MODULES(SM, [ice >= 1.0.5] xproto xtrans)
 
 # Needed to check for TCP & IPv6 support and set flags appropriately
