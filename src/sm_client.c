@@ -325,7 +325,7 @@ SmcCloseConnection(SmcConn smcConn, int count, char **reasonMsgs)
 	while (ptr)
 	{
 	    next = ptr->next;
-	    free ((char *) ptr);
+	    free (ptr);
 	    ptr = next;
 	}
     }
