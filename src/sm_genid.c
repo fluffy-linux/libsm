@@ -90,12 +90,6 @@ in this Software without prior written authorization from The Open Group.
 
 #endif /* WIN32 */
 
-#ifdef MNX_TCPCONN
-# include <net/gen/netdb.h>
-
-# define TCPCONN
-#endif
-
 #if defined(HAVE_UUID_CREATE)
 # include <uuid.h>
 #elif defined(HAVE_LIBUUID)
