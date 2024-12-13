@@ -1,7 +1,7 @@
 
 # Initialize Autoconf
 AC_PREREQ(2.60)
-AC_INIT([libSM], [1.2.4],
+AC_INIT([libSM], [1.2.5],
         [https://gitlab.freedesktop.org/xorg/lib/libsm/-/issues], [libSM])
 AC_CONFIG_SRCDIR([Makefile.am])
 AC_CONFIG_HEADERS([config.h])
