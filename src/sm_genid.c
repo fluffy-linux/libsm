@@ -96,6 +96,10 @@ in this Software without prior written authorization from The Open Group.
 
 # endif /* WIN32 */
 
+# if defined(IPv6) && !defined(AF_INET6)
+#  error "Cannot build IPv6 support without AF_INET6"
+# endif
+
 #endif /* !(HAVE_UUID_CREATE || HAVE_LIBUUID) */
 
 
@@ -146,14 +150,14 @@ SmsGenerateClientID(SmsConn smsConn)
     unsigned char decimal[4];
     int i;
     struct in_addr *haddr = NULL;
-# if defined(IPv6) && defined(AF_INET6)
+# ifdef IPv6
     struct addrinfo *ai, *first_ai;
 # endif
 
     if (gethostname (hostname, sizeof (hostname)))
 	return (NULL);
 
-# if defined(IPv6) && defined(AF_INET6)
+# ifdef IPv6
     if (getaddrinfo(hostname,NULL,NULL,&ai) != 0)
 	return NULL;
 
@@ -200,7 +204,7 @@ SmsGenerateClientID(SmsConn smsConn)
 	    size_t len = (size_t) (ptr2 - ptr1);
 
 	    if (!ptr2 || len > 3) {
-# if defined(IPv6) && defined(AF_INET6)
+# ifdef IPv6
 		freeaddrinfo(first_ai);
 # endif
 		return (NULL);
@@ -222,7 +226,7 @@ SmsGenerateClientID(SmsConn smsConn)
 
 	*addr_ptr++ = '\0';
 
-# if defined(IPv6) && defined(AF_INET6)
+# ifdef IPv6
     }
     freeaddrinfo(first_ai);
 # endif
