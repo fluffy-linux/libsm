@@ -134,8 +134,7 @@ SmsGenerateClientID(SmsConn smsConn)
     id = strdup (temp);
 
     return id;
-#else
-# ifdef TCPCONN
+#elif defined(TCPCONN)
     static const char hex[] = "0123456789abcdef";
     char hostname[256];
     char address[64], *addr_ptr = address;
@@ -147,14 +146,14 @@ SmsGenerateClientID(SmsConn smsConn)
     unsigned char decimal[4];
     int i;
     struct in_addr *haddr = NULL;
-#  if defined(IPv6) && defined(AF_INET6)
+# if defined(IPv6) && defined(AF_INET6)
     struct addrinfo *ai, *first_ai;
-#  endif
+# endif
 
     if (gethostname (hostname, sizeof (hostname)))
 	return (NULL);
 
-#  if defined(IPv6) && defined(AF_INET6)
+# if defined(IPv6) && defined(AF_INET6)
     if (getaddrinfo(hostname,NULL,NULL,&ai) != 0)
 	return NULL;
 
@@ -181,17 +180,17 @@ SmsGenerateClientID(SmsConn smsConn)
 
     } else { /* Fall through to IPv4 address handling */
 	haddr = &((struct sockaddr_in *)ai->ai_addr)->sin_addr;
-#  else
-#   ifdef XTHREADS_NEEDS_BYNAMEPARAMS
+# else
+#  ifdef XTHREADS_NEEDS_BYNAMEPARAMS
 	_Xgethostbynameparams hparams;
-#   endif
+#  endif
 	struct hostent *hostp;
 
 	if ((hostp = _XGethostbyname (hostname,hparams)) != NULL)
 	    haddr = (struct in_addr *)(hostp->h_addr);
 	else
 	    return NULL;
-#  endif
+# endif
 
 	inet_addr = inet_ntoa (*haddr);
 	for (i = 0, ptr1 = inet_addr; i < 3; i++)
@@ -201,9 +200,9 @@ SmsGenerateClientID(SmsConn smsConn)
 	    size_t len = (size_t) (ptr2 - ptr1);
 
 	    if (!ptr2 || len > 3) {
-#  if defined(IPv6) && defined(AF_INET6)
+# if defined(IPv6) && defined(AF_INET6)
 		freeaddrinfo(first_ai);
-#  endif
+# endif
 		return (NULL);
 	    }
 	    strncpy (temp4, ptr1, len);
@@ -223,10 +222,10 @@ SmsGenerateClientID(SmsConn smsConn)
 
 	*addr_ptr++ = '\0';
 
-#  if defined(IPv6) && defined(AF_INET6)
+# if defined(IPv6) && defined(AF_INET6)
     }
     freeaddrinfo(first_ai);
-#  endif
+# endif
 
     sprintf (temp, "1%s%.13ld%.10ld%.4d", address, (long)time((Time_t*)0),
 	     (long)getpid(), sequence);
@@ -237,8 +236,7 @@ SmsGenerateClientID(SmsConn smsConn)
     id = strdup (temp);
 
     return (id);
-# else
+#else /* no supported id generation method, neither UUID nor TCPCONN */
     return (NULL);
-# endif
 #endif
 }
