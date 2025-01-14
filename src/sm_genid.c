@@ -69,32 +69,34 @@ in this Software without prior written authorization from The Open Group.
 #include <time.h>
 #define Time_t time_t
 
-#ifndef WIN32
-
-# ifdef TCPCONN
-#  include <sys/socket.h>
-#  include <netinet/in.h>
-#  include <arpa/inet.h>
-#  define XOS_USE_NO_LOCKING
-#  define X_INCLUDE_NETDB_H
-#  include <X11/Xos_r.h>
-# endif
-
-#else /* WIN32 */
-
-# include <X11/Xwinsock.h>
-# include <X11/Xw32defs.h>
-# define X_INCLUDE_NETDB_H
-# define XOS_USE_MTSAFE_NETDBAPI
-# include <X11/Xos_r.h>
-
-#endif /* WIN32 */
-
 #if defined(HAVE_UUID_CREATE)
 # include <uuid.h>
 #elif defined(HAVE_LIBUUID)
 # include <uuid/uuid.h>
-#endif
+#else
+
+# ifndef WIN32
+
+#  ifdef TCPCONN
+#   include <sys/socket.h>
+#   include <netinet/in.h>
+#   include <arpa/inet.h>
+#   define XOS_USE_NO_LOCKING
+#   define X_INCLUDE_NETDB_H
+#   include <X11/Xos_r.h>
+#  endif
+
+# else /* WIN32 */
+
+#  include <X11/Xwinsock.h>
+#  include <X11/Xw32defs.h>
+#  define X_INCLUDE_NETDB_H
+#  define XOS_USE_MTSAFE_NETDBAPI
+#  include <X11/Xos_r.h>
+
+# endif /* WIN32 */
+
+#endif /* !(HAVE_UUID_CREATE || HAVE_LIBUUID) */
 
 
 char *

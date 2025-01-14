@@ -24,12 +24,7 @@ XORG_WITH_FOP
 XORG_WITH_XSLTPROC
 XORG_CHECK_SGML_DOCTOOLS(1.8)
 
-# Obtain compiler/linker options for dependencies
-PKG_CHECK_MODULES(SM, [ice >= 1.1.0] xproto xtrans)
-
-# Needed to check for TCP & IPv6 support and set flags appropriately
-XTRANS_CONNECTION_FLAGS
-
+# Check for UUID support
 AC_ARG_WITH(libuuid, AS_HELP_STRING([--with-libuuid], [Build with libuuid support for client IDs]))
 
 PKG_PROG_PKG_CONFIG()
@@ -54,6 +49,17 @@ AC_SUBST([UUID_LIB_PRIVATE])
 AC_SUBST([UUID_PC])
 
 AM_CONDITIONAL(WITH_LIBUUID, test x"$HAVE_LIBUUID" = xyes)
+
+# If UUID support is not found, fall back to using network addresses
+# to generate client ids
+AS_IF([test x"$HAVE_LIBUUID" != xyes && test x"$ac_cv_func_uuid_create" != xyes],
+      [genid_module="xtrans"
+# Needed to check for TCP & IPv6 support and set flags appropriately
+XTRANS_CONNECTION_FLAGS])
+
+# Obtain compiler/linker options for dependencies
+PKG_CHECK_MODULES(SM, [ice >= 1.1.0 xproto $genid_module])
+
 
 AC_CONFIG_FILES([Makefile
 		doc/Makefile
