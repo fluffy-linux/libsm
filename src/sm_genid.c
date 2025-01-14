@@ -150,26 +150,31 @@ SmsGenerateClientID(SmsConn smsConn)
     unsigned char decimal[4];
     int i;
     struct in_addr *haddr = NULL;
-# ifdef IPv6
+# ifdef HAVE_GETADDRINFO
     struct addrinfo *ai, *first_ai;
 # endif
 
     if (gethostname (hostname, sizeof (hostname)))
 	return (NULL);
 
-# ifdef IPv6
+# ifdef HAVE_GETADDRINFO
     if (getaddrinfo(hostname,NULL,NULL,&ai) != 0)
 	return NULL;
 
     for (first_ai = ai; ai != NULL; ai = ai->ai_next) {
-	if ( (ai->ai_family == AF_INET) || (ai->ai_family == AF_INET6) )
+	if (ai->ai_family == AF_INET)
 	    break;
+#  ifdef IPv6
+	if (ai->ai_family == AF_INET6)
+	    break;
+#  endif
     }
     if (ai == NULL) {
 	freeaddrinfo(first_ai);
 	return NULL;
     }
 
+#  ifdef IPv6
     if (ai->ai_family == AF_INET6) {
 	unsigned char *cp = (unsigned char *) &((struct sockaddr_in6 *)ai->ai_addr)->sin6_addr.s6_addr;
 
@@ -181,10 +186,11 @@ SmsGenerateClientID(SmsConn smsConn)
 	}
 
         *addr_ptr++ = '\0';
-
-    } else { /* Fall through to IPv4 address handling */
+    } else  /* Fall through to IPv4 address handling */
+#  endif /* IPv6 */
+    {
 	haddr = &((struct sockaddr_in *)ai->ai_addr)->sin_addr;
-# else
+# else /* !HAVE_GETADDRINFO */
 #  ifdef XTHREADS_NEEDS_BYNAMEPARAMS
 	_Xgethostbynameparams hparams;
 #  endif
@@ -194,7 +200,7 @@ SmsGenerateClientID(SmsConn smsConn)
 	    haddr = (struct in_addr *)(hostp->h_addr);
 	else
 	    return NULL;
-# endif
+# endif /* !HAVE_GETADDRINFO */
 
 	inet_addr = inet_ntoa (*haddr);
 	for (i = 0, ptr1 = inet_addr; i < 3; i++)
@@ -204,7 +210,7 @@ SmsGenerateClientID(SmsConn smsConn)
 	    size_t len = (size_t) (ptr2 - ptr1);
 
 	    if (!ptr2 || len > 3) {
-# ifdef IPv6
+# ifdef HAVE_GETADDRINFO
 		freeaddrinfo(first_ai);
 # endif
 		return (NULL);
@@ -226,7 +232,7 @@ SmsGenerateClientID(SmsConn smsConn)
 
 	*addr_ptr++ = '\0';
 
-# ifdef IPv6
+# ifdef HAVE_GETADDRINFO
     }
     freeaddrinfo(first_ai);
 # endif

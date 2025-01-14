@@ -55,7 +55,8 @@ AM_CONDITIONAL(WITH_LIBUUID, test x"$HAVE_LIBUUID" = xyes)
 AS_IF([test x"$HAVE_LIBUUID" != xyes && test x"$ac_cv_func_uuid_create" != xyes],
       [genid_module="xtrans"
 # Needed to check for TCP & IPv6 support and set flags appropriately
-XTRANS_CONNECTION_FLAGS])
+XTRANS_CONNECTION_FLAGS
+AC_CHECK_FUNCS([getaddrinfo]) ])
 
 # Obtain compiler/linker options for dependencies
 PKG_CHECK_MODULES(SM, [ice >= 1.1.0 xproto $genid_module])
