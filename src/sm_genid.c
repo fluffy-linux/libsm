@@ -202,32 +202,15 @@ SmsGenerateClientID(SmsConn smsConn)
 	    return NULL;
 # endif /* !HAVE_GETADDRINFO */
 
-	inet_addr = inet_ntoa (*haddr);
-	for (i = 0, ptr1 = inet_addr; i < 3; i++)
-	{
-	    char temp4[4];
-	    char *ptr2 = strchr (ptr1, '.');
-	    size_t len = (size_t) (ptr2 - ptr1);
-
-	    if (!ptr2 || len > 3) {
-# ifdef HAVE_GETADDRINFO
-		freeaddrinfo(first_ai);
-# endif
-		return (NULL);
-	    }
-	    strncpy (temp4, ptr1, len);
-	    temp4[len] = '\0';
-	    decimal[i] = (unsigned char) atoi (temp4);
-	    ptr1 = ptr2 + 1;
-	}
-
-	decimal[3] = (unsigned char) atoi (ptr1);
-
 	*addr_ptr++ = '1';
 
-	for (i = 0; i < 4; i++) {
-	    *addr_ptr++ = hex[decimal[i] >> 4];
-	    *addr_ptr++ = hex[decimal[i] & 0x0f];
+	{
+	    unsigned char *cp = (unsigned char *) &(haddr->s_addr);
+
+	    for (i = 0; i < 4; i++) {
+		*addr_ptr++ = hex[cp[i] >> 4];
+		*addr_ptr++ = hex[cp[i] & 0x0f];
+	    }
 	}
 
 	*addr_ptr++ = '\0';
